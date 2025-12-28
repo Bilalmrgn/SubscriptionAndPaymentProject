@@ -1,0 +1,49 @@
+@model izlesene.Application.DTOs.CreateSubscriptionRequest
+
+@{
+    ViewData["Title"] = "Create Subscription";
+}
+
+<h1>Create Subscription</h1>
+
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="PlanId" />
+            <div class="form-group">
+                <label asp-for="BillingPeriod" class="control-label"></label>
+                <select asp-for="BillingPeriod" asp-items="Html.GetEnumSelectList<izlesene.Domain.Enums.BillingPeriod>()" class="form-control"></select>
+                <span asp-validation-for="BillingPeriod" class="text-danger"></span>
+            </div>
+
+            <hr />
+
+            <h4>Payment Details</h4>
+            <div class="form-group">
+                <label for="CardNumber" class="control-label">Card Number</label>
+                <input id="CardNumber" name="CardNumber" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label for="ExpiryDate" class="control-label">Expiry Date</label>
+                <input id="ExpiryDate" name="ExpiryDate" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label for="Cvc" class="control-label">CVC</label>
+                <input id="Cvc" name="Cvc" class="form-control" />
+            </div>
+             <div class="form-group">
+                <label for="CardHolderName" class="control-label">Card Holder Name</label>
+                <input id="CardHolderName" name="CardHolderName" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

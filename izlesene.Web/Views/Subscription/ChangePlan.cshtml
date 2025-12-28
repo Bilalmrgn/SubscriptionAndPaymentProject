@@ -1,0 +1,91 @@
+@model izlesene.Web.Models.ChangePlanViewModel
+
+@{
+    ViewData["Title"] = "Change Plan";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h3 class="mb-0">Confirm Plan Change</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>Current Plan</h5>
+                            <p class="lead">@Model.Proration.OldPlanName</p>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <h5>New Plan</h5>
+                            <p class="lead text-primary">@Model.Proration.NewPlanName</p>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-secondary">
+                        <h5 class="alert-heading">Proration Details</h5>
+                        <hr>
+                        <p>Remaining days in current cycle: <strong>@Model.Proration.RemainingDays</strong></p>
+                        
+                        @if (Model.Proration.AmountToPay > 0)
+                        {
+                            <p class="mb-0">You are upgrading your plan. The prorated difference to pay is:</p>
+                            <h2 class="text-success mt-2">@Model.Proration.AmountToPay.ToString("C")</h2>
+                        }
+                        else
+                        {
+                            <p class="mb-0">You are changing to a cheaper plan or there is no cost difference.</p>
+                            @if (Model.Proration.RefundAmount > 0)
+                            {
+                                <p>Credit for future use: <strong>@Model.Proration.RefundAmount.ToString("C")</strong></p>
+                            }
+                        }
+                    </div>
+
+                    <form asp-action="ChangePlan" method="post">
+                        <input type="hidden" asp-for="NewPlanId" />
+                        <input type="hidden" asp-for="Proration.AmountToPay" />
+                        
+                        @if (Model.Proration.AmountToPay > 0)
+                        {
+                            <hr />
+                            <h4>Payment Details</h4>
+                            <div class="form-group mb-3">
+                                <label asp-for="Payment.CardHolderName" class="control-label">Card Holder Name</label>
+                                <input asp-for="Payment.CardHolderName" class="form-control" placeholder="John Doe" />
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="Payment.CardNumber" class="control-label">Card Number</label>
+                                <input asp-for="Payment.CardNumber" class="form-control" placeholder="1234123412341234" />
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Payment.ExpiryDate" class="control-label">Expiry Date</label>
+                                        <input asp-for="Payment.ExpiryDate" class="form-control" placeholder="MM/YY" />
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Payment.Cvc" class="control-label">CVC</label>
+                                        <input asp-for="Payment.Cvc" class="form-control" placeholder="123" />
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                @(Model.Proration.AmountToPay > 0 ? $"Pay {Model.Proration.AmountToPay:C} & Change Plan" : "Confirm Change")
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

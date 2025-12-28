@@ -1,0 +1,110 @@
+@model IEnumerable<izlesene.Domain.Entities.Plan>
+
+@{
+    ViewData["Title"] = "Plans";
+}
+
+<div class="container mt-5">
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold text-primary">Choose Your Plan</h1>
+        <p class="lead text-muted">Unlock the full potential of izlesene.Web with our flexible pricing plans.</p>
+        
+        <div class="btn-group mt-3" role="group" aria-label="Billing Period">
+            <button type="button" class="btn btn-outline-primary active px-4" id="btn-monthly">Monthly</button>
+            <button type="button" class="btn btn-outline-primary px-4" id="btn-yearly">Yearly <span class="badge bg-success ms-1">Save 17%</span></button>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        @foreach (var plan in Model)
+        {
+            var isPro = plan.Name == "Pro";
+            var cardClass = isPro ? "border-primary shadow-lg transform-scale" : "shadow-sm";
+            var headerClass = isPro ? "bg-primary text-white" : "bg-transparent";
+            var btnClass = isPro ? "btn-primary" : "btn-outline-primary";
+
+            <div class="col-md-4">
+                <div class="card mb-4 @cardClass h-100">
+                    @if (isPro)
+                    {
+                        <div class="position-absolute top-0 start-50 translate-middle badge rounded-pill bg-warning text-dark px-3 py-2 shadow-sm" style="z-index: 1;">
+                            MOST POPULAR
+                        </div>
+                    }
+                    <div class="card-header text-center @headerClass py-4">
+                        <h4 class="my-0 fw-bold">@plan.Name</h4>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <h1 class="card-title pricing-card-title text-center mb-4">
+                            <span class="price-monthly display-5 fw-bold">@plan.MonthlyPrice.ToString("C")</span>
+                            <span class="price-yearly d-none display-5 fw-bold">@plan.AnnualPrice.ToString("C")</span>
+                            <small class="text-muted fs-5 period-text">/ mo</small>
+                        </h1>
+                        <ul class="list-unstyled mt-3 mb-4 flex-grow-1 px-3">
+                            @if (plan.Name == "Basic")
+                            {
+                                <li class="mb-3"><i class="fas fa-check text-success me-2"></i> SD Quality</li>
+                                <li class="mb-3"><i class="fas fa-check text-success me-2"></i> 1 Screen</li>
+                                <li class="mb-3 text-muted"><i class="fas fa-times text-danger me-2"></i> No Offline Downloads</li>
+                            }
+                            else if (plan.Name == "Pro")
+                            {
+                                <li class="mb-3"><i class="fas fa-check text-success me-2"></i> <strong>HD Quality</strong></li>
+                                <li class="mb-3"><i class="fas fa-check text-success me-2"></i> 2 Screens</li>
+                                <li class="mb-3"><i class="fas fa-check text-success me-2"></i> Offline Downloads</li>
+                            }
+                            else if (plan.Name == "Enterprise")
+                            {
+                                <li class="mb-3"><i class="fas fa-check text-success me-2"></i> <strong>4K Quality</strong></li>
+                                <li class="mb-3"><i class="fas fa-check text-success me-2"></i> 4 Screens</li>
+                                <li class="mb-3"><i class="fas fa-check text-success me-2"></i> Offline Downloads</li>
+                                <li class="mb-3"><i class="fas fa-check text-success me-2"></i> Priority Support</li>
+                            }
+                        </ul>
+                        <a href="@Url.Action("Subscribe", "Subscription", new { planId = plan.Id, period = 0 })" 
+                           class="btn btn-lg btn-block @btnClass btn-subscribe w-100 mt-auto" 
+                           data-plan-id="@plan.Id">
+                           Get Started
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        //monthly
+        $(document).ready(function () {
+            $('#btn-monthly').click(function () {
+                $(this).addClass('active');
+                $('#btn-yearly').removeClass('active');
+                $('.price-monthly').removeClass('d-none');
+                $('.price-yearly').addClass('d-none');
+                $('.period-text').text('/ mo');
+                
+                $('.btn-subscribe').each(function() {
+                    var planId = $(this).data('plan-id');
+                    var url = '@Url.Action("Subscribe", "Subscription")' + '?planId=' + planId + '&period=0'; // 0 for Monthly
+                    $(this).attr('href', url);
+                });
+            });
+
+            //yearly
+            $('#btn-yearly').click(function () {
+                $(this).addClass('active');
+                $('#btn-monthly').removeClass('active');
+                $('.price-monthly').addClass('d-none');
+                $('.price-yearly').removeClass('d-none');
+                $('.period-text').text('/ yr');
+
+                $('.btn-subscribe').each(function() {
+                    var planId = $(this).data('plan-id');
+                    var url = '@Url.Action("Subscribe", "Subscription")' + '?planId=' + planId + '&period=1'; // 1 for Yearly
+                    $(this).attr('href', url);
+                });
+            });
+        });
+    </script>
+}

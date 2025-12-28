@@ -1,0 +1,85 @@
+@model izlesene.Web.Models.PaymentViewModel
+
+@{
+    ViewData["Title"] = "Subscribe";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white py-4 text-center">
+                    <h3 class="mb-0 fw-bold"><i class="fas fa-lock me-2"></i>Secure Checkout</h3>
+                    <p class="mb-0 mt-2 text-white-50">Complete your subscription to @Model.PlanName Plan</p>
+                </div>
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <h1 class="display-4 fw-bold text-primary">@Model.Amount.ToString("C")</h1>
+                        <p class="text-muted">@Model.BillingPeriod Billing</p>
+                    </div>
+
+                    <form asp-action="Subscribe" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                        <input type="hidden" asp-for="PlanId" />
+                        <input type="hidden" asp-for="BillingPeriod" />
+                        <input type="hidden" asp-for="PlanName" />
+                        <input type="hidden" asp-for="Amount" />
+
+                        <div class="mb-3">
+                            <label asp-for="CardHolderName" class="form-label fw-bold text-muted small text-uppercase">Card Holder Name</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="fas fa-user text-muted"></i></span>
+                                <input asp-for="CardHolderName" class="form-control border-start-0 ps-0" placeholder="Bilal Emir Mergen" />
+                            </div>
+                            <span asp-validation-for="CardHolderName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="CardNumber" class="form-label fw-bold text-muted small text-uppercase">Card Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="fas fa-credit-card text-muted"></i></span>
+                                <input asp-for="CardNumber" class="form-control border-start-0 ps-0" placeholder="0000 0000 0000 0000" maxlength="16" />
+                            </div>
+                            <span asp-validation-for="CardNumber" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ExpiryDate" class="form-label fw-bold text-muted small text-uppercase">Expiry Date</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-calendar-alt text-muted"></i></span>
+                                    <input asp-for="ExpiryDate" class="form-control border-start-0 ps-0" placeholder="MM/YY" maxlength="5" />
+                                </div>
+                                <span asp-validation-for="ExpiryDate" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Cvc" class="form-label fw-bold text-muted small text-uppercase">CVC</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-shield-alt text-muted"></i></span>
+                                    <input asp-for="Cvc" class="form-control border-start-0 ps-0" placeholder="123" maxlength="3" />
+                                </div>
+                                <span asp-validation-for="Cvc" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg shadow-sm">
+                                <i class="fas fa-check-circle me-2"></i>Pay @Model.Amount.ToString("C")
+                            </button>
+                        </div>
+
+                        <div class="text-center mt-3">
+                            <small class="text-muted"><i class="fas fa-lock me-1"></i> Your payment is secure and encrypted.</small>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
